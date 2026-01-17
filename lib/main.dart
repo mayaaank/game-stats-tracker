@@ -1,25 +1,60 @@
 import 'package:flutter/material.dart';
-import 'screen/login_screen.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
-void main() {
-  runApp(const GameStatsApp());
+import 'bloc/match/match_bloc.dart';
+import 'bloc/match/match_event.dart';
+
+import 'data/datasources/local/match_local_datasource_hive.dart';
+import 'data/repositories/match_repository.dart';
+
+import 'models/match.dart';
+import 'screens/login/login_screen.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Hive.initFlutter();
+  Hive.registerAdapter(MatchAdapter());
+
+  final matchBox = await Hive.openBox<Match>('matches');
+
+  final dataSource = MatchLocalDataSourceHive(matchBox);
+  final repository = MatchRepository(localDataSource: dataSource);
+
+  runApp(GameStatsApp(repository: repository));
 }
 
 class GameStatsApp extends StatelessWidget {
-  const GameStatsApp({super.key});
+  final MatchRepository repository;
+
+  const GameStatsApp({
+    super.key,
+    required this.repository,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Game Stats Tracker',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.deepPurple,
-          brightness: Brightness.dark,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => MatchBloc(
+            repository: repository,
+          )..add(const LoadMatches()),
         ),
-        useMaterial3: true,
+      ],
+      child: MaterialApp(
+        title: 'Game Stats Tracker',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: Colors.deepPurple,
+            brightness: Brightness.dark,
+          ),
+          useMaterial3: true,
+        ),
+        home: const LoginScreen(),
       ),
-      home: const LoginScreen(),
     );
   }
 }
