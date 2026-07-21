@@ -1,50 +1,75 @@
-// ============================================================================
-// FILE: lib/models/game.dart
-// PURPOSE: Game model - represents a game that user tracks
-// NOTE: Stats (totalMatches, wins, losses, winRate) are derived from matches
-// ============================================================================
+// lib/models/game.dart
 
 import 'package:flutter/material.dart';
+import 'package:hive/hive.dart';
+import 'package:equatable/equatable.dart';
 
-/// Represents a game that the user tracks
-/// This is a simple model for now - will be enhanced when GameBloc is added
-class Game {
+part 'game.g.dart';
+
+@HiveType(typeId: 1)
+class Game extends Equatable {
+  @HiveField(0)
+  final String id;
+
+  @HiveField(1)
   final String name;
-  final int totalMatches;
-  final int wins;
-  final int losses;
-  final double winRate;
-  final IconData icon;
-  final Color color;
 
-  Game({
+  @HiveField(2)
+  final int iconCodePoint;
+
+  @HiveField(3)
+  final int colorValue;
+
+  @HiveField(4)
+  final DateTime createdAt;
+
+  const Game({
+    required this.id,
     required this.name,
-    required this.totalMatches,
-    required this.wins,
-    required this.losses,
-    required this.winRate,
-    required this.icon,
-    required this.color,
+    required this.iconCodePoint,
+    required this.colorValue,
+    required this.createdAt,
   });
 
-  // Copy with method for updates
+  IconData get icon => IconData(iconCodePoint, fontFamily: 'MaterialIcons');
+  Color get color => Color(colorValue);
+
   Game copyWith({
+    String? id,
     String? name,
-    int? totalMatches,
-    int? wins,
-    int? losses,
-    double? winRate,
-    IconData? icon,
-    Color? color,
+    int? iconCodePoint,
+    int? colorValue,
+    DateTime? createdAt,
   }) {
     return Game(
+      id: id ?? this.id,
       name: name ?? this.name,
-      totalMatches: totalMatches ?? this.totalMatches,
-      wins: wins ?? this.wins,
-      losses: losses ?? this.losses,
-      winRate: winRate ?? this.winRate,
-      icon: icon ?? this.icon,
-      color: color ?? this.color,
+      iconCodePoint: iconCodePoint ?? this.iconCodePoint,
+      colorValue: colorValue ?? this.colorValue,
+      createdAt: createdAt ?? this.createdAt,
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'iconCodePoint': iconCodePoint,
+      'colorValue': colorValue,
+      'createdAt': createdAt.toIso8601String(),
+    };
+  }
+
+  factory Game.fromJson(Map<String, dynamic> json) {
+    return Game(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      iconCodePoint: json['iconCodePoint'] as int,
+      colorValue: json['colorValue'] as int,
+      createdAt: DateTime.parse(json['createdAt'] as String),
+    );
+  }
+
+  @override
+  List<Object?> get props => [id, name, iconCodePoint, colorValue, createdAt];
 }

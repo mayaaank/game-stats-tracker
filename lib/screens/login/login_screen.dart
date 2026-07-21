@@ -1,5 +1,6 @@
 // Gaming Stats Login Screen - Minimal, Clean, Professional
 import 'package:flutter/material.dart';
+// ignore: depend_on_referenced_packages
 import 'package:google_fonts/google_fonts.dart';
 import '../home/home_screen.dart';
 

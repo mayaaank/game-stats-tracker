@@ -4,33 +4,53 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 import 'bloc/match/match_bloc.dart';
 import 'bloc/match/match_event.dart';
+import 'bloc/game/game_bloc.dart';
+import 'bloc/game/game_event.dart';
 
 import 'data/datasources/local/match_local_datasource_hive.dart';
+import 'data/datasources/local/game_local_datasource.dart';
 import 'data/repositories/match_repository.dart';
+import 'data/repositories/game_repository.dart';
 
 import 'models/match.dart';
+import 'models/game.dart';
 import 'screens/login/login_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Hive.initFlutter();
+
+  // Register adapters
   Hive.registerAdapter(MatchAdapter());
+  Hive.registerAdapter(GameAdapter());
 
+  // Open boxes
   final matchBox = await Hive.openBox<Match>('matches');
+  final gameBox = await Hive.openBox<Game>('games');
 
-  final dataSource = MatchLocalDataSourceHive(matchBox);
-  final repository = MatchRepository(localDataSource: dataSource);
+  // Create data sources
+  final matchDataSource = MatchLocalDataSourceHive(matchBox);
+  final gameDataSource = GameLocalDataSourceHive(gameBox);
 
-  runApp(GameStatsApp(repository: repository));
+  // Create repositories
+  final matchRepository = MatchRepository(localDataSource: matchDataSource);
+  final gameRepository = GameRepository(localDataSource: gameDataSource);
+
+  runApp(GameStatsApp(
+    matchRepository: matchRepository,
+    gameRepository: gameRepository,
+  ));
 }
 
 class GameStatsApp extends StatelessWidget {
-  final MatchRepository repository;
+  final MatchRepository matchRepository;
+  final GameRepository gameRepository;
 
   const GameStatsApp({
     super.key,
-    required this.repository,
+    required this.matchRepository,
+    required this.gameRepository,
   });
 
   @override
@@ -39,8 +59,13 @@ class GameStatsApp extends StatelessWidget {
       providers: [
         BlocProvider(
           create: (_) => MatchBloc(
-            repository: repository,
+            repository: matchRepository,
           )..add(const LoadMatches()),
+        ),
+        BlocProvider(
+          create: (_) => GameBloc(
+            repository: gameRepository,
+          )..add(const LoadGames()),
         ),
       ],
       child: MaterialApp(

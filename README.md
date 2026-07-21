@@ -1,16 +1,30 @@
-# game_stats
+# Game Stats Tracker
 
-A new Flutter project.
+Flutter app for tracking personal gaming performance across multiple games. Local-first: games and matches persist in Hive; stats (win rate, streaks) are derived, never stored.
 
-## Getting Started
+## Documentation
 
-This project is a starting point for a Flutter application.
+All long-term project context lives under **`docs/`**:
 
-A few resources to get you started if this is your first Flutter project:
+| Doc | Purpose |
+|-----|---------|
+| [docs/GROK.md](docs/GROK.md) | Permanent project knowledge for agents & developers |
+| [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) | Current sprint & working context |
+| [docs/TODO.md](docs/TODO.md) | Tasks, bugs, debt |
+| [docs/architecture.md](docs/architecture.md) | System architecture |
+| [docs/design-system.md](docs/design-system.md) | UI tokens & guidelines |
+| [docs/roadmap.md](docs/roadmap.md) | Milestones |
+| [docs/content.md](docs/content.md) | User-facing copy |
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+## Getting started
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+flutter pub get
+flutter run
+```
+
+Requires Flutter with Dart SDK `>=3.0.0 <4.0.0`.
+
+## Status
+
+MVP in progress. Core match/game CRUD works; refactor and polish are tracked in `docs/TODO.md` and `docs/roadmap.md`.

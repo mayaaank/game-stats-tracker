@@ -449,7 +449,7 @@ class MatchBloc extends Bloc<MatchEvent, MatchState> {
     if (error is MatchNotFoundException) {
       return MatchErrorType.notFound;
     } else if (error is DuplicateMatchException) {
-      return MatchErrorType.duplicate;
+      return MatchErrorType.duplicate;q
     } else if (error is RepositoryException) {
       return MatchErrorType.storage;
     } else {

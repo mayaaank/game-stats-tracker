@@ -1,30 +1,74 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:game_stats/main.dart';
+import 'package:game_stats/models/match.dart';
+import 'package:game_stats/models/game.dart';
+import 'package:game_stats/data/datasources/local/match_local_datasource_hive.dart';
+import 'package:game_stats/data/datasources/local/game_local_datasource.dart';
+import 'package:game_stats/data/repositories/match_repository.dart';
+import 'package:game_stats/data/repositories/game_repository.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  late Box<Match> matchBox;
+  late Box<Game> gameBox;
+  late MatchRepository matchRepository;
+  late GameRepository gameRepository;
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  setUpAll(() async {
+    await Hive.initFlutter();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    if (!Hive.isAdapterRegistered(0)) {
+      Hive.registerAdapter(MatchAdapter());
+    }
+    if (!Hive.isAdapterRegistered(1)) {
+      Hive.registerAdapter(GameAdapter());
+    }
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  setUp(() async {
+    matchBox = await Hive.openBox<Match>('test_matches');
+    gameBox = await Hive.openBox<Game>('test_games');
+
+    final matchDataSource = MatchLocalDataSourceHive(matchBox);
+    final gameDataSource = GameLocalDataSourceHive(gameBox);
+
+    matchRepository = MatchRepository(localDataSource: matchDataSource);
+    gameRepository = GameRepository(localDataSource: gameDataSource);
+  });
+
+  tearDown(() async {
+    await matchBox.clear();
+    await matchBox.close();
+    await gameBox.clear();
+    await gameBox.close();
+  });
+
+  tearDownAll(() async {
+    await Hive.deleteBoxFromDisk('test_matches');
+    await Hive.deleteBoxFromDisk('test_games');
+  });
+
+  testWidgets('App builds without crashing', (tester) async {
+    await tester.pumpWidget(
+      GameStatsApp(
+        matchRepository: matchRepository,
+        gameRepository: gameRepository,
+      ),
+    );
+
+    expect(find.byType(GameStatsApp), findsOneWidget);
+  });
+
+  testWidgets('App shows login screen initially', (tester) async {
+    await tester.pumpWidget(
+      GameStatsApp(
+        matchRepository: matchRepository,
+        gameRepository: gameRepository,
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.text('GAME STATS'), findsOneWidget);
   });
 }
